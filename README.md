@@ -12,7 +12,7 @@
 > - **Flyout transition improvements**: hide immediately and suppress stale crossfades when switching flyout helpers.
 > - **Scaled shadow alignment** for resized flyouts.
 >
-> Release artifacts are published in the `ModernFlyouts-portable` fork: the signed MSIX installer and compact portable ZIP.
+> Release artifacts are published in the `ModernFlyouts-portable` fork: the per-user EXE installer and compact portable ZIP.
 
 ![ModernFlyouts](ModernFlyouts/Assets/Images/Readme_Banner.png)
 
