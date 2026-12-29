@@ -262,6 +262,13 @@ namespace ModernFlyouts
 
             OnScreenFlyoutWindow = flyoutWindow;
 
+            BindingOperations.SetBinding(flyoutWindow, FlyoutWindow.OffsetProperty, new Binding()
+            {
+                Source = OnScreenFlyoutView,
+                Path = new PropertyPath($"{nameof(FlyoutView.FlyoutHelper)}.{nameof(FlyoutHelperBase.FlyoutShadowMargin)}"),
+                Mode = BindingMode.OneWay
+            });
+
             BindingOperations.SetBinding(flyoutWindow, FlyoutWindow.PlacementModeProperty, new Binding()
             {
                 Source = UIManager,
@@ -402,7 +409,13 @@ namespace ModernFlyouts
                 NativeFlyoutHandler.Instance.HideNativeFlyout();
             }
 
+            if (OnScreenFlyoutView.FlyoutHelper is FlyoutHelperBase currentHelper && currentHelper != helper)
+            {
+                OnScreenFlyoutWindow.HideImmediately();
+            }
+
             OnScreenFlyoutView.FlyoutHelper = helper;
+            OnScreenFlyoutWindow.UpdateLayout();
             OnScreenFlyoutWindow.IsOpen = true;
             OnScreenFlyoutWindow.StartCloseTimer();
         }

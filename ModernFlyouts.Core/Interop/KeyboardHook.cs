@@ -35,11 +35,11 @@ namespace ModernFlyouts.Core.Interop
         {
             _procDelegate = new HookProc(KeyboardProc);
             var module = System.Diagnostics.Process.GetCurrentProcess().MainModule;
-            IntPtr handle = GetModuleHandle(module.ModuleName);
+            IntPtr handle = GetModuleHandle(module?.ModuleName);
             HHookID = (IntPtr)SetWindowsHookEx(WH_KEYBOARD_LL, _procDelegate, handle, 0);
             if (HHookID == IntPtr.Zero)
             {
-                throw new Exception("Could not set keyboard hook");
+                System.Diagnostics.Debug.WriteLine("KeyboardHook: Could not set keyboard hook");
             }
         }
 

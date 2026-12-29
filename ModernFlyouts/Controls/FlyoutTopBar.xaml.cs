@@ -5,6 +5,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 
 namespace ModernFlyouts.Controls
@@ -21,8 +22,8 @@ namespace ModernFlyouts.Controls
         private Storyboard collapseStoryboard;
 
         private bool _topBarOverlay;
-        private bool _topBarVisible = true;
-        private TopBarVisibility _topBarVisibility = TopBarVisibility.Visible;
+        private bool _topBarVisible = DefaultValuesStore.DefaultTopBarVisibility == TopBarVisibility.Visible;
+        private TopBarVisibility _topBarVisibility = DefaultValuesStore.DefaultTopBarVisibility;
 
         private bool isAnimating;
 
@@ -64,6 +65,8 @@ namespace ModernFlyouts.Controls
 
             BindingOperations.SetBinding(this, TopBarVisibilityProperty,
                 new Binding(nameof(UIManager.TopBarVisibility)) { Source = FlyoutHandler.Instance.UIManager, Mode = BindingMode.OneWay });
+
+            UpdateTopBar(_topBarVisible);
         }
 
         private void OnMouseEnter()
@@ -113,6 +116,22 @@ namespace ModernFlyouts.Controls
 
             DragBorder.Visibility = _topBarVisibility != TopBarVisibility.Collapsed ? Visibility.Visible : Visibility.Collapsed;
 
+            if (!IsLoaded)
+            {
+                isAnimating = false;
+
+                if (showTopBar)
+                {
+                    ApplyExpandedState();
+                }
+                else
+                {
+                    ApplyCollapsedState();
+                }
+
+                return;
+            }
+
             if (showTopBar)
             {
                 expandStoryboard?.Begin();
@@ -122,6 +141,38 @@ namespace ModernFlyouts.Controls
             {
                 collapseStoryboard?.Begin();
                 isAnimating = true;
+            }
+        }
+
+        private void ApplyExpandedState()
+        {
+            TopBarGrid.Height = 32.0;
+            TopBarGrid.Margin = new Thickness(0);
+            G1.Margin = new Thickness(0);
+            G2.Margin = new Thickness(0);
+            SetDragBorderOpacity(1.0);
+        }
+
+        private void ApplyCollapsedState()
+        {
+            TopBarGrid.Height = 10.0;
+            TopBarGrid.Margin = new Thickness(0, 0, 0, -10);
+            G1.Margin = new Thickness(-68, 0, 0, 0);
+            G2.Margin = new Thickness(0, 0, -68, 0);
+            SetDragBorderOpacity(0.0);
+        }
+
+        private void SetDragBorderOpacity(double opacity)
+        {
+            if (DragBorder.Background is SolidColorBrush brush)
+            {
+                if (brush.IsFrozen)
+                {
+                    brush = brush.Clone();
+                    DragBorder.Background = brush;
+                }
+
+                brush.Opacity = opacity;
             }
         }
 

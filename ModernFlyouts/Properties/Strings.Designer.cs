@@ -223,6 +223,33 @@ namespace ModernFlyouts.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Vertical volume flyout.
+        /// </summary>
+        public static string AudioFlyoutHelper_VerticalMode {
+            get {
+                return ResourceManager.GetString("AudioFlyoutHelper.VerticalMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volume flyout size.
+        /// </summary>
+        public static string AudioFlyoutHelper_FlyoutScale {
+            get {
+                return ResourceManager.GetString("AudioFlyoutHelper.FlyoutScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vertical flyout height.
+        /// </summary>
+        public static string AudioFlyoutHelper_VerticalHeightScale {
+            get {
+                return ResourceManager.GetString("AudioFlyoutHelper.VerticalHeightScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Thumbnail alignment.
         /// </summary>
         public static string AudioFlyoutHelper_ThumbnailAlignment {
@@ -502,6 +529,15 @@ namespace ModernFlyouts.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Lock keys flyout size.
+        /// </summary>
+        public static string LockKeysFlyoutHelper_FlyoutScale {
+            get {
+                return ResourceManager.GetString("LockKeysFlyoutHelper.FlyoutScale", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Insert.
         /// </summary>
         public static string LockKeysFlyoutHelper_Insert {
@@ -736,6 +772,24 @@ namespace ModernFlyouts.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Accent color.
+        /// </summary>
+        public static string Settings_AccentColor {
+            get {
+                return ResourceManager.GetString("Settings.AccentColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use system accent.
+        /// </summary>
+        public static string Settings_UseSystemAccent {
+            get {
+                return ResourceManager.GetString("Settings.UseSystemAccent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to App Theme.
         /// </summary>
         public static string Settings_AppTheme {
@@ -867,6 +921,15 @@ namespace ModernFlyouts.Properties {
         public static string Settings_FlyoutBackgroundOpacity {
             get {
                 return ResourceManager.GetString("Settings.FlyoutBackgroundOpacity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flyout border.
+        /// </summary>
+        public static string Settings_FlyoutBorder {
+            get {
+                return ResourceManager.GetString("Settings.FlyoutBorder", resourceCulture);
             }
         }
         

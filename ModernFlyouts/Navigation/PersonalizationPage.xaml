@@ -12,6 +12,25 @@
       xmlns:localui="clr-namespace:ModernFlyouts.UI"
       mc:Ignorable="d"
       d:DesignHeight="450" d:DesignWidth="800" DataContext="{x:Static local:FlyoutHandler.Instance}">
+    <Page.Resources>
+        <Style x:Key="AccentSwatchStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
     <controls:ScrollViewerEx VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20,10">
             <GroupBox Header="{x:Static resx:Strings.Settings_Appearance}">
@@ -29,6 +48,93 @@
                                      ItemsSource="{toolkit:EnumValues Type=localui:TopBarVisibility}"
                                      SelectedItem="{Binding UIManager.TopBarVisibility}" />
                     <ui:SimpleStackPanel Spacing="10" HorizontalAlignment="Left" Orientation="Horizontal">
+                        <TextBlock Text="{x:Static resx:Strings.Settings_AccentColor}"
+                                   Style="{DynamicResource BaseTextBlockStyle}"
+                                   VerticalAlignment="Center" />
+                        <ToggleButton x:Name="AccentPickerToggle"
+                                      Width="56" Height="32" Padding="2"
+                                      AutomationProperties.Name="{x:Static resx:Strings.Settings_AccentColor}"
+                                      ToolTip="{x:Static resx:Strings.Settings_AccentColor}">
+                            <Border Width="44" Height="22" CornerRadius="4"
+                                    Background="{Binding UIManager.AccentColorBrush}"
+                                    BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                    BorderThickness="1" />
+                        </ToggleButton>
+                    </ui:SimpleStackPanel>
+                    <Popup x:Name="AccentPickerPopup"
+                           PlacementTarget="{Binding ElementName=AccentPickerToggle}"
+                           Placement="Bottom"
+                           StaysOpen="False"
+                           IsOpen="{Binding IsChecked, ElementName=AccentPickerToggle, Mode=TwoWay}"
+                           AllowsTransparency="True"
+                           PopupAnimation="Fade"
+                           Opened="AccentPickerPopup_Opened">
+                        <Border Background="{DynamicResource FlyoutBackground}"
+                                BorderBrush="{DynamicResource FlyoutBorderThemeBrush}"
+                                BorderThickness="{DynamicResource FlyoutBorderThemeThickness}"
+                                CornerRadius="{DynamicResource FlyoutCornerRadius}"
+                                Padding="12"
+                                Margin="8">
+                            <ui:SimpleStackPanel Spacing="8" Width="264">
+                                <ui:SimpleStackPanel Spacing="8" Orientation="Horizontal" HorizontalAlignment="Left">
+                                    <Border x:Name="AccentPreviewSwatch"
+                                            Width="48" Height="32" CornerRadius="4"
+                                            BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                            BorderThickness="1" />
+                                    <TextBox x:Name="AccentHexBox"
+                                             Width="120" VerticalAlignment="Center"
+                                             MaxLength="7"
+                                             ui:ControlHelper.PlaceholderText="#RRGGBB"
+                                             TextChanged="AccentHexBox_TextChanged" />
+                                </ui:SimpleStackPanel>
+                                <ui:SimpleStackPanel Spacing="4">
+                                    <ui:SimpleStackPanel Spacing="8" Orientation="Horizontal">
+                                        <TextBlock Text="H" Width="16" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                        <Slider x:Name="AccentHSlider" Minimum="0" Maximum="360" Width="180"
+                                                SmallChange="1" LargeChange="36" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                IsMoveToPointEnabled="True" ValueChanged="AccentHSVSlider_ValueChanged" />
+                                        <TextBlock x:Name="AccentHText" Width="32" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                    </ui:SimpleStackPanel>
+                                    <ui:SimpleStackPanel Spacing="8" Orientation="Horizontal">
+                                        <TextBlock Text="S" Width="16" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                        <Slider x:Name="AccentSSlider" Minimum="0" Maximum="100" Width="180"
+                                                SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                IsMoveToPointEnabled="True" ValueChanged="AccentHSVSlider_ValueChanged" />
+                                        <TextBlock x:Name="AccentSText" Width="32" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                    </ui:SimpleStackPanel>
+                                    <ui:SimpleStackPanel Spacing="8" Orientation="Horizontal">
+                                        <TextBlock Text="V" Width="16" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                        <Slider x:Name="AccentVSlider" Minimum="0" Maximum="100" Width="180"
+                                                SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                IsMoveToPointEnabled="True" ValueChanged="AccentHSVSlider_ValueChanged" />
+                                        <TextBlock x:Name="AccentVText" Width="32" VerticalAlignment="Center" Style="{DynamicResource BaseTextBlockStyle}" />
+                                    </ui:SimpleStackPanel>
+                                </ui:SimpleStackPanel>
+                                <UniformGrid Columns="8">
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#0078D4" Tag="#0078D4" AutomationProperties.Name="#0078D4" ToolTip="#0078D4" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#0099BC" Tag="#0099BC" AutomationProperties.Name="#0099BC" ToolTip="#0099BC" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#00B7C3" Tag="#00B7C3" AutomationProperties.Name="#00B7C3" ToolTip="#00B7C3" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#00CC6A" Tag="#00CC6A" AutomationProperties.Name="#00CC6A" ToolTip="#00CC6A" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#107C10" Tag="#107C10" AutomationProperties.Name="#107C10" ToolTip="#107C10" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#FFB900" Tag="#FFB900" AutomationProperties.Name="#FFB900" ToolTip="#FFB900" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#FF8C00" Tag="#FF8C00" AutomationProperties.Name="#FF8C00" ToolTip="#FF8C00" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#E81123" Tag="#E81123" AutomationProperties.Name="#E81123" ToolTip="#E81123" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#D13438" Tag="#D13438" AutomationProperties.Name="#D13438" ToolTip="#D13438" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#B146C2" Tag="#B146C2" AutomationProperties.Name="#B146C2" ToolTip="#B146C2" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#8764B8" Tag="#8764B8" AutomationProperties.Name="#8764B8" ToolTip="#8764B8" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#E3008C" Tag="#E3008C" AutomationProperties.Name="#E3008C" ToolTip="#E3008C" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#FF0066" Tag="#FF0066" AutomationProperties.Name="#FF0066" ToolTip="#FF0066" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#7CB342" Tag="#7CB342" AutomationProperties.Name="#7CB342" ToolTip="#7CB342" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#000000" Tag="#000000" AutomationProperties.Name="#000000" ToolTip="#000000" Click="AccentPresetButton_Click" />
+                                    <Button Style="{StaticResource AccentSwatchStyle}" Background="#FFFFFF" Tag="#FFFFFF" AutomationProperties.Name="#FFFFFF" ToolTip="#FFFFFF" Click="AccentPresetButton_Click" />
+                                </UniformGrid>
+                                <Button Content="{x:Static resx:Strings.Settings_UseSystemAccent}"
+                                        HorizontalAlignment="Left"
+                                        Click="UseSystemAccentButton_Click" />
+                            </ui:SimpleStackPanel>
+                        </Border>
+                    </Popup>
+                    <ui:SimpleStackPanel Spacing="10" HorizontalAlignment="Left" Orientation="Horizontal">
                         <Slider ui:ControlHelper.Header="{x:Static resx:Strings.Settings_FlyoutBackgroundOpacity}"
                                 Minimum="0" Maximum="100" HorizontalAlignment="Left"
                                 AutoToolTipPlacement="TopLeft" Width="240"
@@ -38,6 +144,10 @@
                             <Run Text="{Binding Path=UIManager.FlyoutBackgroundOpacity, StringFormat={}{0:#0}%}" />
                         </TextBlock>
                     </ui:SimpleStackPanel>
+                    <ui:ToggleSwitch Header="{x:Static resx:Strings.Settings_FlyoutBorder}"
+                                     IsOn="{Binding UIManager.FlyoutBorderEnabled}"
+                                     OnContent="{x:Static resx:Strings.Settings_On}"
+                                     OffContent="{x:Static resx:Strings.Settings_Off}" />
                     <ui:ToggleSwitch Header="{x:Static resx:Strings.Settings_TrayIconEnabled}"
                                      IsOn="{Binding UIManager.TrayIconEnabled}"
                                      OnContent="{x:Static resx:Strings.Settings_On}"
@@ -57,10 +167,16 @@
 
             <GroupBox Header="{x:Static resx:Strings.Settings_Behavior}">
                 <ui:SimpleStackPanel Spacing="10">
-                    <ui:NumberBox Header="{x:Static resx:Strings.Settings_FlyoutTimeout}"
-                                  HorizontalAlignment="Left" Minimum="100"
-                                  SmallChange="50" LargeChange="100" MinWidth="240"
-                                  SpinButtonPlacementMode="Inline" Value="{Binding UIManager.FlyoutTimeout}">
+                    <Slider ui:ControlHelper.Header="{x:Static resx:Strings.Settings_FlyoutTimeout}"
+                            Minimum="100" Maximum="5000" SmallChange="50" LargeChange="500"
+                            TickFrequency="50" IsSnapToTickEnabled="True"
+                            HorizontalAlignment="Left" Width="360"
+                            AutoToolTipPlacement="TopLeft" IsMoveToPointEnabled="True"
+                            Value="{Binding UIManager.FlyoutTimeout}" />
+                    <ui:NumberBox Minimum="100" Maximum="5000" SmallChange="50" LargeChange="100"
+                                  HorizontalAlignment="Left" MinWidth="160"
+                                  SpinButtonPlacementMode="Inline"
+                                  Value="{Binding UIManager.FlyoutTimeout}">
                         <ui:NumberBox.Description>
                             <ui:SimpleStackPanel Margin="0,5,0,0" Orientation="Horizontal" Spacing="5">
                                 <Viewbox Height="16">

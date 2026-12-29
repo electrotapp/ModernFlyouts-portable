@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
+using System.Linq;
 using System.Threading;
 
 namespace ModernFlyouts.AppLifecycle
@@ -32,8 +34,11 @@ namespace ModernFlyouts.AppLifecycle
         /// <param name="action">The action to perform after the first instance has been initialized.</param>
         public static void StartApplication(string[] args, Action action)
         {
+            Program.LogMessage("Acquiring single-instance mutex");
             if (mutex.WaitOne(TimeSpan.Zero, true))
             {
+                Program.LogMessage("Single-instance mutex acquired");
+
                 ProcessCommandLineArgs(args);
 
                 CreateRemoteService(Program.AppName);
@@ -42,24 +47,64 @@ namespace ModernFlyouts.AppLifecycle
             }
             else
             {
-                SignalFirstInstance(Program.AppName, args);
+                string processList = string.Empty;
+                try
+                {
+                    processList = string.Join("; ", Process.GetProcessesByName(Program.AppHostName)
+                        .Where(p => p.Id != Environment.ProcessId)
+                        .Select(p =>
+                        {
+                            try
+                            {
+                                return $"{p.Id}:{p.MainModule?.FileName ?? p.ProcessName}";
+                            }
+                            catch
+                            {
+                                return p.Id.ToString();
+                            }
+                        }));
+                }
+                catch
+                {
+                }
+
+                Program.LogMessage($"Single-instance mutex held by another instance; signaling first instance. Existing processes: [{processList}]");
+
+                try
+                {
+                    SignalFirstInstance(Program.AppName, args);
+                }
+                catch (Exception ex)
+                {
+                    Program.ReportStartupError(ex, "Another instance of ModernFlyouts is already running.");
+                }
             }
         }
 
         private static async void CreateRemoteService(string channelName)
         {
-            using NamedPipeServerStream pipeServer = new(channelName, PipeDirection.In);
-            while (true)
+            try
             {
-                await pipeServer.WaitForConnectionAsync().ConfigureAwait(false);
-                StreamReader reader = new(pipeServer);
-                var rawArgs = await reader.ReadToEndAsync();
+                using NamedPipeServerStream pipeServer = new(channelName, PipeDirection.In);
+                Program.LogMessage("Named pipe server listening");
+                while (true)
+                {
+                    await pipeServer.WaitForConnectionAsync().ConfigureAwait(false);
+                    StreamReader reader = new(pipeServer);
+                    var rawArgs = await reader.ReadToEndAsync();
 
-                IList<string> args = rawArgs.Split(JumpListHelper.arg_delimiter);
+                    Program.LogMessage($"Received args from second instance: [{rawArgs.Trim()}]");
 
-                ProcessCommandLineArgs(args, false);
+                    IList<string> args = rawArgs.Split(JumpListHelper.arg_delimiter);
 
-                pipeServer.Disconnect();
+                    ProcessCommandLineArgs(args, false);
+
+                    pipeServer.Disconnect();
+                }
+            }
+            catch (Exception ex)
+            {
+                Program.LogError(ex);
             }
         }
 
@@ -106,7 +151,7 @@ namespace ModernFlyouts.AppLifecycle
             }
 
             using NamedPipeClientStream pipeClient = new(".", channelName, PipeDirection.Out);
-            pipeClient.Connect(0);
+            pipeClient.Connect(1000);
 
             StreamWriter writer = new(pipeClient) { AutoFlush = true };
             writer.Write(rawArgs);
@@ -114,6 +159,7 @@ namespace ModernFlyouts.AppLifecycle
             writer.Close();
             pipeClient.Dispose();
 
+            Program.LogMessage("Signaled first instance; exiting second instance");
             Environment.Exit(0);
         }
 

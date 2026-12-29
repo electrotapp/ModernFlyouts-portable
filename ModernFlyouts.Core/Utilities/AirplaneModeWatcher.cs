@@ -22,26 +22,33 @@ namespace ModernFlyouts.Core.Utilities
                 watcher = new ManagementEventWatcher(query);
                 watcher.EventArrived += new EventArrivedEventHandler(HandleEvent);
             }
-            catch (ManagementException managementException)
+            catch (Exception ex)
             {
-                Debug.WriteLine($"{nameof(AirplaneModeWatcher)}: " + managementException.Message);
+                Debug.WriteLine($"{nameof(AirplaneModeWatcher)}: " + ex.Message);
             }
         }
 
         public void Start()
         {
-            watcher.Start();
+            watcher?.Start();
         }
 
         public void Stop()
         {
-            watcher.Stop();
+            watcher?.Stop();
         }
 
         public static bool GetIsAirplaneModeEnabled()
         {
-            var regkey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\RadioManagement\SystemRadioState", false);
-            return (int)regkey?.GetValue("", 1) == 1;
+            try
+            {
+                using var regkey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\RadioManagement\SystemRadioState", false);
+                return Convert.ToInt32(regkey?.GetValue("", 1)) == 1;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private void HandleEvent(object sender, EventArrivedEventArgs e)

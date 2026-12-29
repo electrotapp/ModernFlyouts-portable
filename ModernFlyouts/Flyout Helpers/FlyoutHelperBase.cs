@@ -1,5 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using ModernFlyouts.UI;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace ModernFlyouts
 {
@@ -59,6 +61,44 @@ namespace ModernFlyouts
             }
         }
 
+        private double flyoutScale = 1.0;
+
+        public double FlyoutScale
+        {
+            get => flyoutScale;
+            set
+            {
+                if (SetProperty(ref flyoutScale, value))
+                {
+                    FlyoutShadowMargin = UIManager.GetFlyoutShadowMargin(UIManager.FlyoutShadowDepth * value);
+                }
+            }
+        }
+
+        private Thickness flyoutShadowMargin = UIManager.FlyoutShadowMargin;
+
+        public Thickness FlyoutShadowMargin
+        {
+            get => flyoutShadowMargin;
+            private set => SetProperty(ref flyoutShadowMargin, value);
+        }
+
+        private double primaryContentWidth = UIManager.FlyoutWidth;
+
+        public double PrimaryContentWidth
+        {
+            get => primaryContentWidth;
+            set => SetProperty(ref primaryContentWidth, value);
+        }
+
+        private Orientation contentStackOrientation = Orientation.Vertical;
+
+        public Orientation ContentStackOrientation
+        {
+            get => contentStackOrientation;
+            set => SetProperty(ref contentStackOrientation, value);
+        }
+
         #endregion
 
         private void OnIsEnabledChanged()
@@ -88,6 +128,11 @@ namespace ModernFlyouts
         public virtual bool CanHandleNativeOnScreenFlyout(FlyoutTriggerData triggerData)
         {
             return false;
+        }
+
+        public virtual void ShowPreview()
+        {
+            RequestShowFlyout();
         }
 
         protected void RequestShowFlyout()

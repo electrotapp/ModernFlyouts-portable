@@ -27,6 +27,25 @@
                     <CheckBox Content="{x:Static resx:Strings.LockKeysFlyoutHelper_Insert}" IsChecked="{Binding LockKeysFlyoutHelper.InsertEnabled}" />
                 </ui:SimpleStackPanel>
             </GroupBox>
+
+            <GroupBox IsEnabled="{Binding LockKeysFlyoutHelper.IsEnabled, Mode=OneWay}"
+                      Header="{x:Static resx:Strings.Settings_Appearance}">
+                <ui:SimpleStackPanel Spacing="10" HorizontalAlignment="Left" Orientation="Horizontal">
+                    <Slider x:Name="LockKeysScaleSlider"
+                            ui:ControlHelper.Header="{x:Static resx:Strings.LockKeysFlyoutHelper_FlyoutScale}"
+                            Minimum="50" Maximum="150" SmallChange="1" LargeChange="10"
+                            TickFrequency="1" IsSnapToTickEnabled="True"
+                            HorizontalAlignment="Left" AutoToolTipPlacement="TopLeft" Width="240"
+                            IsMoveToPointEnabled="True"
+                            Value="{Binding LockKeysFlyoutHelper.FlyoutScalePercent}"
+                            PreviewMouseRightButtonDown="LockKeysScaleSlider_PreviewMouseRightButtonDown"
+                            ValueChanged="LockKeysScaleSlider_ValueChanged" />
+                    <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                               VerticalAlignment="Center" Margin="0,22,0,0">
+                        <Run Text="{Binding Path=LockKeysFlyoutHelper.FlyoutScalePercent, StringFormat={}{0:#0}%}" />
+                    </TextBlock>
+                </ui:SimpleStackPanel>
+            </GroupBox>
         </StackPanel>
     </controls:ScrollViewerEx>
 </Page>

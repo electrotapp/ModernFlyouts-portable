@@ -192,6 +192,10 @@ namespace ModernFlyouts.Core.Interop
 
             rehooktimer = new DispatcherTimer() { Interval = TimeSpan.FromSeconds(3), IsEnabled = false };
             rehooktimer.Tick += (_, __) => TryRehook();
+            if (HHookID == IntPtr.Zero)
+            {
+                rehooktimer.Start();
+            }
         }
 
         #region Native Flyout Hooking
@@ -209,10 +213,12 @@ namespace ModernFlyouts.Core.Interop
 
                 if (HHookID == IntPtr.Zero)
                 {
-                    throw new Exception("Could not set Native Flyout hook");
+                    Debug.WriteLine(nameof(NativeFlyoutHandler) + ": Could not set Native Flyout hook");
                 }
-
-                Debug.WriteLine(nameof(NativeFlyoutHandler) + ": Hooked!");
+                else
+                {
+                    Debug.WriteLine(nameof(NativeFlyoutHandler) + ": Hooked!");
+                }
             }
         }
 
@@ -318,8 +324,11 @@ namespace ModernFlyouts.Core.Interop
             ShellProcessId = (uint)GetShellProcessId();
             if (ShellProcessId != 0)
             {
-                rehooktimer.Stop();
                 Rehook();
+                if (HHookID != IntPtr.Zero)
+                {
+                    rehooktimer.Stop();
+                }
             }
         }
 
@@ -329,7 +338,14 @@ namespace ModernFlyouts.Core.Interop
 
         private static int GetShellProcessId()
         {
-            return Process.GetProcessesByName("explorer").FirstOrDefault(p => IsShellProcess(p.Id))?.Id ?? 0;
+            try
+            {
+                return Process.GetProcessesByName("explorer").FirstOrDefault(p => IsShellProcess(p.Id))?.Id ?? 0;
+            }
+            catch
+            {
+                return 0;
+            }
         }
 
         private static bool IsShellProcess(int id)
@@ -345,8 +361,22 @@ namespace ModernFlyouts.Core.Interop
             IntPtr hWndHost = IntPtr.Zero;
             IntPtr hWndDUI = IntPtr.Zero;
 
-            String build = RuntimeInformation.OSDescription.Substring(RuntimeInformation.OSDescription.LastIndexOf('.') + 1);
-            int buildNumber = int.Parse(build);
+            int buildNumber = Environment.OSVersion.Version.Build;
+            if (buildNumber <= 0)
+            {
+                try
+                {
+                    string osDescription = RuntimeInformation.OSDescription;
+                    int lastDotIndex = osDescription.LastIndexOf('.');
+                    if (lastDotIndex >= 0)
+                    {
+                        int.TryParse(osDescription.Substring(lastDotIndex + 1), out buildNumber);
+                    }
+                }
+                catch
+                {
+                }
+            }
 
             String outerClass = "";
             String outerName = "";
@@ -369,17 +399,23 @@ namespace ModernFlyouts.Core.Interop
                 if ((hWndDUI = FindWindowEx(hWndHost, IntPtr.Zero, innerClass, innerName)) != IntPtr.Zero)
                 {
                     GetWindowThreadProcessId(hWndHost, out int pid);
-                    if (Process.GetProcessById(pid).ProcessName.ToLower() == "explorer")
+                    try
                     {
-                        UIntPtr pdwBand = UIntPtr.Zero;
-                        GetWindowBand(hWndHost, out pdwBand);
-                        if (pdwBand == (UIntPtr)ZBandID.AboveLockUX)
+                        if (string.Equals(Process.GetProcessById(pid).ProcessName, "explorer", StringComparison.OrdinalIgnoreCase))
                         {
-                            HWndHost = hWndHost;
-                            HWndDUI = hWndDUI;
-                            ShellProcessId = (uint)pid;
-                            return true;
+                            UIntPtr pdwBand = UIntPtr.Zero;
+                            GetWindowBand(hWndHost, out pdwBand);
+                            if (pdwBand == (UIntPtr)ZBandID.AboveLockUX)
+                            {
+                                HWndHost = hWndHost;
+                                HWndDUI = hWndDUI;
+                                ShellProcessId = (uint)pid;
+                                return true;
+                            }
                         }
+                    }
+                    catch
+                    {
                     }
                 }
             }

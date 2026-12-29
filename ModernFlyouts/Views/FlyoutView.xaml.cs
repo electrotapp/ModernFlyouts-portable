@@ -1,6 +1,8 @@
 ﻿using ModernFlyouts.Controls;
+using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace ModernFlyouts.Views
 {
@@ -27,7 +29,23 @@ namespace ModernFlyouts.Views
         {
             if (d is FlyoutView flyoutView)
             {
+                bool switchingHelper = e.OldValue != null && e.NewValue != null && !ReferenceEquals(e.OldValue, e.NewValue);
+                if (switchingHelper)
+                {
+                    flyoutView.PrimaryContentHost.IsCrossFadeEnabled = false;
+                    flyoutView.SecondaryContentHost.IsCrossFadeEnabled = false;
+                }
+
                 flyoutView.DataContext = e.NewValue;
+
+                if (switchingHelper)
+                {
+                    flyoutView.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+                    {
+                        flyoutView.PrimaryContentHost.IsCrossFadeEnabled = true;
+                        flyoutView.SecondaryContentHost.IsCrossFadeEnabled = true;
+                    }));
+                }
             }
         }
 

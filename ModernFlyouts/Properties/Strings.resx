@@ -497,4 +497,25 @@
   <data name="Settings.VerticalAlignment" xml:space="preserve">
     <value>Vertical alignment</value>
   </data>
+  <data name="AudioFlyoutHelper.VerticalMode" xml:space="preserve">
+    <value>Vertical volume flyout</value>
+  </data>
+  <data name="AudioFlyoutHelper.FlyoutScale" xml:space="preserve">
+    <value>Volume flyout size</value>
+  </data>
+  <data name="LockKeysFlyoutHelper.FlyoutScale" xml:space="preserve">
+    <value>Lock keys flyout size</value>
+  </data>
+  <data name="Settings.FlyoutBorder" xml:space="preserve">
+    <value>Flyout border</value>
+  </data>
+  <data name="AudioFlyoutHelper.VerticalHeightScale" xml:space="preserve">
+    <value>Vertical flyout height</value>
+  </data>
+  <data name="Settings.AccentColor" xml:space="preserve">
+    <value>Accent color</value>
+  </data>
+  <data name="Settings.UseSystemAccent" xml:space="preserve">
+    <value>Use system accent</value>
+  </data>
 </root>

@@ -1,6 +1,8 @@
 ﻿using ModernFlyouts.Controls;
 using ModernFlyouts.Helpers;
 using ModernFlyouts.Utilities;
+using System;
+using System.Windows;
 using System.Windows.Input;
 
 namespace ModernFlyouts
@@ -67,6 +69,22 @@ namespace ModernFlyouts
             }
         }
 
+        private double flyoutScalePercent = DefaultValuesStore.LockKeysFlyoutScale;
+
+        public double FlyoutScalePercent
+        {
+            get => flyoutScalePercent;
+            set
+            {
+                value = Math.Clamp(value, 50, 150);
+                if (SetProperty(ref flyoutScalePercent, value))
+                {
+                    FlyoutScale = value / 100.0;
+                    AppDataHelper.LockKeysFlyoutScale = value;
+                }
+            }
+        }
+
         #endregion
 
         public LockKeysFlyoutHelper()
@@ -82,6 +100,10 @@ namespace ModernFlyouts
             NumLockEnabled = AppDataHelper.LockKeysModule_NumLockEnabled;
             ScrollLockEnabled = AppDataHelper.LockKeysModule_ScrollLockEnabled;
             InsertEnabled = AppDataHelper.LockKeysModule_InsertEnabled;
+
+            flyoutScalePercent = Math.Clamp(AppDataHelper.LockKeysFlyoutScale, 50, 150);
+            FlyoutScale = flyoutScalePercent / 100.0;
+            PrimaryContentWidth = double.NaN;
 
             lockKeysControl = new LockKeysControl();
 
@@ -148,11 +170,13 @@ namespace ModernFlyouts
 
                 msg = string.Format(islock ? Properties.Strings.LockKeysFlyoutHelper_KeyIsOn : Properties.Strings.LockKeysFlyoutHelper_KeyIsOff, keyName);
                 lockKeysControl.LockGlyph.Glyph = islock ? CommonGlyphs.Lock : CommonGlyphs.Unlock;
+                lockKeysControl.LockGlyph.Visibility = Visibility.Visible;
             }
             else
             {
                 msg = islock ? Properties.Strings.LockKeysFlyoutHelper_OvertypeMode : Properties.Strings.LockKeysFlyoutHelper_InsertMode;
                 lockKeysControl.LockGlyph.Glyph = string.Empty;
+                lockKeysControl.LockGlyph.Visibility = Visibility.Collapsed;
             }
 
             lockKeysControl.txt.Text = msg;

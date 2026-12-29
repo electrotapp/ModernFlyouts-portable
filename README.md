@@ -1,3 +1,19 @@
+> ## Fork update — v0.11.1 (changes from upstream `main` at `ecf5708`)
+>
+> This fork adds the following changes on top of upstream ModernFlyouts:
+>
+> - **Vertical volume flyout mode**, volume flyout size scaling (50–150%), and vertical height scaling (75–175%).
+> - **Lock keys flyout size scaling** (50–150%).
+> - **Toggleable flyout border**.
+> - **Custom accent color** with HSV sliders, hex input, presets, and a system-accent reset option.
+> - **Flyout timeout control** (100–5000 ms, default 2000 ms); top bar is hidden by default.
+> - **Portable settings persistence**: unpackaged/portable builds save settings to `settings.json` beside `ModernFlyouts.exe`, with a fallback to `%LOCALAPPDATA%\ModernFlyouts\settings.json` when the app folder is read-only. MSIX builds continue using packaged application data.
+> - **Startup and runtime hardening**: startup logging, clearer startup error reporting, safer single-instance/IPC behavior, retrying native flyout hook registration, and exception guards around audio, WMI, registry, theme, and keyboard hooks.
+> - **Flyout transition improvements**: hide immediately and suppress stale crossfades when switching flyout helpers.
+> - **Scaled shadow alignment** for resized flyouts.
+>
+> Release artifacts are published in the `ModernFlyouts-portable` fork: the signed MSIX installer and compact portable ZIP.
+
 ![ModernFlyouts](ModernFlyouts/Assets/Images/Readme_Banner.png)
 
 #### An open source, modern, **Fluent Design-based** set of flyouts for Windows.

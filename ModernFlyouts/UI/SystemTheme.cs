@@ -16,13 +16,20 @@ namespace ModernFlyouts.UI
 
         private static bool ReadDWord(string valueName)
         {
-            var regkey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(PersonalizeKey);
-            if (regkey == null)
+            try
+            {
+                using var regkey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(PersonalizeKey);
+                if (regkey == null)
+                {
+                    return false;
+                }
+
+                return Convert.ToInt32(regkey.GetValue(valueName, 0)) > 0;
+            }
+            catch
             {
                 return false;
             }
-
-            return (int)regkey.GetValue(valueName, 0) > 0;
         }
 
         public static void Initialize()
@@ -40,9 +47,9 @@ namespace ModernFlyouts.UI
 
                 watcher.Start();
             }
-            catch (ManagementException managementException)
+            catch (Exception ex)
             {
-                Debug.WriteLine($"{nameof(SystemTheme)}: " + managementException.Message);
+                Debug.WriteLine($"{nameof(SystemTheme)}: " + ex.Message);
             }
         }
 

@@ -46,7 +46,7 @@ namespace ModernFlyouts.Helpers
             systemUICulture = CultureInfo.CurrentUICulture;
             SupportedLanguages = GetAllSupportedLanguages();
             var language = AppDataHelper.Language;
-            CurrentLanguage = SupportedLanguages.First(x => x.LanguageName == language);
+            CurrentLanguage = SupportedLanguages.FirstOrDefault(x => x.LanguageName == language) ?? SupportedLanguages[0];
 
             Thread.CurrentThread.CurrentUICulture = CurrentLanguage.CultureInfo ?? systemUICulture;
         }

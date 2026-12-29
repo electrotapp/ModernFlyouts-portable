@@ -48,6 +48,12 @@ namespace ModernFlyouts.Helpers
 
         public const bool ShowVolumeControlInGSMTCFlyout = true;
 
+        public const bool VolumeFlyoutVerticalMode = false;
+
+        public const double VolumeFlyoutScale = 100.0;
+
+        public const double VolumeFlyoutVerticalHeightScale = 100.0;
+
         #endregion
 
         #region Lock keys module related
@@ -60,23 +66,29 @@ namespace ModernFlyouts.Helpers
 
         public const bool LockKeysModule_InsertEnabled = true;
 
+        public const double LockKeysFlyoutScale = 100.0;
+
         #endregion
 
         #endregion
 
         #region UI
 
-        public const TopBarVisibility DefaultTopBarVisibility = TopBarVisibility.Visible;
+        public const TopBarVisibility DefaultTopBarVisibility = TopBarVisibility.Collapsed;
 
         public const ElementTheme AppTheme = ElementTheme.Default;
 
         public const ElementTheme FlyoutTheme = ElementTheme.Default;
 
-        public const int FlyoutTimeout = 2750;
+        public const int FlyoutTimeout = 2000;
 
         public static string RecommendedFlyoutTimeout = FlyoutTimeout.ToString();
 
         public const double FlyoutBackgroundOpacity = 100.0;
+
+        public const bool FlyoutBorderEnabled = true;
+
+        public const string CustomAccentColor = "";
 
         public const bool TrayIconEnabled = true;
 

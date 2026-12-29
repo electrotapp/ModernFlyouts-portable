@@ -41,7 +41,7 @@ namespace ModernFlyouts.UI
 
         #region General
 
-        private TopBarVisibility topBarVisibility = TopBarVisibility.Visible;
+        private TopBarVisibility topBarVisibility = DefaultValuesStore.DefaultTopBarVisibility;
 
         public TopBarVisibility TopBarVisibility
         {
@@ -119,6 +119,85 @@ namespace ModernFlyouts.UI
                     OnFlyoutBackgroundOpacityChanged();
                 }
             }
+        }
+
+        private bool flyoutBorderEnabled = DefaultValuesStore.FlyoutBorderEnabled;
+
+        public bool FlyoutBorderEnabled
+        {
+            get => flyoutBorderEnabled;
+            set
+            {
+                if (SetProperty(ref flyoutBorderEnabled, value))
+                {
+                    AppDataHelper.FlyoutBorderEnabled = value;
+                }
+            }
+        }
+
+        private Color? customAccentColor;
+
+        public Color? CustomAccentColor
+        {
+            get => customAccentColor;
+            set
+            {
+                if (SetProperty(ref customAccentColor, value))
+                {
+                    ApplyAccentColor();
+                    AppDataHelper.CustomAccentColor = value.HasValue ? ColorToHex(value.Value) : string.Empty;
+                }
+            }
+        }
+
+        private readonly SolidColorBrush accentColorBrush = new(Colors.DodgerBlue);
+
+        public SolidColorBrush AccentColorBrush => accentColorBrush;
+
+        private Color accentColor = Colors.DodgerBlue;
+
+        public Color AccentColor
+        {
+            get => accentColor;
+            private set
+            {
+                if (SetProperty(ref accentColor, value))
+                {
+                    accentColorBrush.Color = value;
+                }
+            }
+        }
+
+        public void ApplyAccentColor()
+        {
+            ThemeManager.Current.AccentColor = customAccentColor;
+            AccentColor = ThemeManager.Current.ActualAccentColor;
+        }
+
+        public static Color? ParseColor(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            try
+            {
+                if (ColorConverter.ConvertFromString(value) is Color color)
+                {
+                    return color;
+                }
+            }
+            catch
+            {
+            }
+
+            return null;
+        }
+
+        public static string ColorToHex(Color color)
+        {
+            return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
         }
 
         private bool trayIconEnabled = DefaultValuesStore.TrayIconEnabled;
@@ -338,6 +417,9 @@ namespace ModernFlyouts.UI
             darkResources = themeResources.ThemeDictionaries["Dark"];
 
             FlyoutBackgroundOpacity = AppDataHelper.FlyoutBackgroundOpacity;
+            FlyoutBorderEnabled = AppDataHelper.FlyoutBorderEnabled;
+            customAccentColor = ParseColor(AppDataHelper.CustomAccentColor);
+            ApplyAccentColor();
 
             TrayIconManager.SetupTrayIcon();
 

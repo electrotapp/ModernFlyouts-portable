@@ -2,6 +2,7 @@
 using ModernFlyouts.Core.Media.Control;
 using ModernFlyouts.Core.Utilities;
 using ModernFlyouts.Helpers;
+using ModernFlyouts.UI;
 using ModernFlyouts.Utilities;
 using NAudio.CoreAudioApi;
 using System;
@@ -59,6 +60,52 @@ namespace ModernFlyouts
             }
         }
 
+        private bool verticalMode = DefaultValuesStore.VolumeFlyoutVerticalMode;
+
+        public bool VerticalMode
+        {
+            get => verticalMode;
+            set
+            {
+                if (SetProperty(ref verticalMode, value))
+                {
+                    OnVerticalModeChanged();
+                }
+            }
+        }
+
+        private double flyoutScalePercent = DefaultValuesStore.VolumeFlyoutScale;
+
+        public double FlyoutScalePercent
+        {
+            get => flyoutScalePercent;
+            set
+            {
+                value = Math.Clamp(value, 50, 150);
+                if (SetProperty(ref flyoutScalePercent, value))
+                {
+                    FlyoutScale = value / 100.0;
+                    AppDataHelper.VolumeFlyoutScale = value;
+                }
+            }
+        }
+
+        private double verticalHeightScalePercent = DefaultValuesStore.VolumeFlyoutVerticalHeightScale;
+
+        public double VerticalHeightScalePercent
+        {
+            get => verticalHeightScalePercent;
+            set
+            {
+                value = Math.Clamp(value, 75, 175);
+                if (SetProperty(ref verticalHeightScalePercent, value))
+                {
+                    volumeControl?.SetVerticalHeightScalePercent(value);
+                    AppDataHelper.VolumeFlyoutVerticalHeightScale = value;
+                }
+            }
+        }
+
         #endregion
 
         public AudioFlyoutHelper()
@@ -79,6 +126,12 @@ namespace ModernFlyouts
             volumeControl.VolumeButton.Click += VolumeButton_Click;
             volumeControl.VolumeSlider.ValueChanged += VolumeSlider_ValueChanged;
             volumeControl.VolumeSlider.PreviewMouseWheel += VolumeSlider_PreviewMouseWheel;
+
+            verticalMode = AppDataHelper.VolumeFlyoutVerticalMode;
+            flyoutScalePercent = Math.Clamp(AppDataHelper.VolumeFlyoutScale, 50, 150);
+            verticalHeightScalePercent = Math.Clamp(AppDataHelper.VolumeFlyoutVerticalHeightScale, 75, 175);
+            FlyoutScale = flyoutScalePercent / 100.0;
+            ApplyVerticalMode();
 
             noDeviceMessageBlock = new TextBlock()
             {
@@ -105,14 +158,23 @@ namespace ModernFlyouts
             #endregion
 
             PrimaryContent = volumeControl;
-            client = new AudioDeviceNotificationClient();
 
-            enumerator = new MMDeviceEnumerator();
-            enumerator.RegisterEndpointNotificationCallback(client);
-
-            if (enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
+            try
             {
-                UpdateDevice(enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia));
+                client = new AudioDeviceNotificationClient();
+                enumerator = new MMDeviceEnumerator();
+                enumerator.RegisterEndpointNotificationCallback(client);
+
+                if (enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
+                {
+                    UpdateDevice(enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia));
+                }
+            }
+            catch
+            {
+                client = null;
+                enumerator = null;
+                device = null;
             }
 
             OnEnabled();
@@ -134,6 +196,14 @@ namespace ModernFlyouts
             }
 
             return base.CanHandleNativeOnScreenFlyout(triggerData);
+        }
+
+        public override void ShowPreview()
+        {
+            isVolumeFlyout = true;
+            ValidatePrimaryContentVisible();
+            ValidateSecondaryContentVisible();
+            base.ShowPreview();
         }
 
         private void OnShowGSMTCInVolumeFlyoutChanged()
@@ -160,11 +230,41 @@ namespace ModernFlyouts
             AppDataHelper.ShowVolumeControlInGSMTCFlyout = showVolumeControlInGSMTCFlyout;
         }
 
+        private void OnVerticalModeChanged()
+        {
+            ApplyVerticalMode();
+            AppDataHelper.VolumeFlyoutVerticalMode = verticalMode;
+        }
+
+        private void ApplyVerticalMode()
+        {
+            if (volumeControl == null)
+            {
+                return;
+            }
+
+            volumeControl.SetOrientation(verticalMode ? Orientation.Vertical : Orientation.Horizontal);
+            volumeControl.SetVerticalHeightScalePercent(verticalHeightScalePercent);
+            PrimaryContentWidth = verticalMode ? double.NaN : UIManager.FlyoutWidth;
+            ContentStackOrientation = verticalMode ? Orientation.Horizontal : Orientation.Vertical;
+        }
+
         #region Volume
 
         private void Client_DefaultDeviceChanged(object sender, string e)
         {
-            MMDevice mmdevice = string.IsNullOrEmpty(e) ? null : enumerator.GetDevice(e);
+            MMDevice mmdevice = null;
+            if (!string.IsNullOrEmpty(e) && enumerator != null)
+            {
+                try
+                {
+                    mmdevice = enumerator.GetDevice(e);
+                }
+                catch
+                {
+                }
+            }
+
             UpdateDevice(mmdevice);
         }
 
@@ -172,7 +272,13 @@ namespace ModernFlyouts
         {
             if (device != null)
             {
-                device.AudioEndpointVolume.OnVolumeNotification -= AudioEndpointVolume_OnVolumeNotification;
+                try
+                {
+                    device.AudioEndpointVolume.OnVolumeNotification -= AudioEndpointVolume_OnVolumeNotification;
+                }
+                catch
+                {
+                }
             }
 
             device = mmdevice;
@@ -341,11 +447,27 @@ namespace ModernFlyouts
                 return;
             }
 
-            client.DefaultDeviceChanged += Client_DefaultDeviceChanged;
+            if (client != null)
+            {
+                client.DefaultDeviceChanged += Client_DefaultDeviceChanged;
+            }
 
+            bool hasVolumeDevice = false;
             if (device != null)
             {
-                device.AudioEndpointVolume.OnVolumeNotification += AudioEndpointVolume_OnVolumeNotification;
+                try
+                {
+                    device.AudioEndpointVolume.OnVolumeNotification += AudioEndpointVolume_OnVolumeNotification;
+                    hasVolumeDevice = true;
+                }
+                catch
+                {
+                    device = null;
+                }
+            }
+
+            if (hasVolumeDevice)
+            {
                 PrimaryContent = volumeControl;
             }
             else { PrimaryContent = noDeviceMessageBlock; }
@@ -354,7 +476,13 @@ namespace ModernFlyouts
 
             foreach (var mediaSessionManager in mediaSessionManagers)
             {
-                mediaSessionManager.OnEnabled();
+                try
+                {
+                    mediaSessionManager.OnEnabled();
+                }
+                catch
+                {
+                }
             }
         }
 
@@ -362,11 +490,20 @@ namespace ModernFlyouts
         {
             base.OnDisabled();
 
-            client.DefaultDeviceChanged -= Client_DefaultDeviceChanged;
+            if (client != null)
+            {
+                client.DefaultDeviceChanged -= Client_DefaultDeviceChanged;
+            }
 
             if (device != null)
             {
-                device.AudioEndpointVolume.OnVolumeNotification -= AudioEndpointVolume_OnVolumeNotification;
+                try
+                {
+                    device.AudioEndpointVolume.OnVolumeNotification -= AudioEndpointVolume_OnVolumeNotification;
+                }
+                catch
+                {
+                }
             }
 
             PrimaryContent = null;
@@ -374,7 +511,13 @@ namespace ModernFlyouts
 
             foreach (var mediaSessionManager in mediaSessionManagers)
             {
-                mediaSessionManager.OnDisabled();
+                try
+                {
+                    mediaSessionManager.OnDisabled();
+                }
+                catch
+                {
+                }
             }
 
             AppDataHelper.AudioModuleEnabled = IsEnabled;

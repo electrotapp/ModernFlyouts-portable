@@ -19,9 +19,9 @@ namespace ModernFlyouts.Core.Utilities
                 watcher = new ManagementEventWatcher(scope, query);
                 watcher.EventArrived += new EventArrivedEventHandler(HandleEvent);
             }
-            catch (ManagementException managementException)
+            catch (Exception ex)
             {
-                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + managementException.Message);
+                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + ex.Message);
             }
         }
 
@@ -29,11 +29,11 @@ namespace ModernFlyouts.Core.Utilities
         {
             try
             {
-                watcher.Start();
+                watcher?.Start();
             }
-            catch (ManagementException managementException)
+            catch (Exception ex)
             {
-                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + managementException.Message);
+                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + ex.Message);
             }
         }
 
@@ -41,18 +41,26 @@ namespace ModernFlyouts.Core.Utilities
         {
             try
             {
-                watcher.Stop();
+                watcher?.Stop();
             }
-            catch (ManagementException managementException)
+            catch (Exception ex)
             {
-                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + managementException.Message);
+                Debug.WriteLine($"{nameof(BrightnessWatcher)}: " + ex.Message);
             }
         }
 
         private void HandleEvent(object sender, EventArrivedEventArgs e)
         {
-            int value = int.Parse(e.NewEvent.Properties["Brightness"].Value.ToString());
-            Changed?.Invoke(this, new BrightnessChangedEventArgs(value));
+            try
+            {
+                if (int.TryParse(e.NewEvent?.Properties["Brightness"]?.Value?.ToString(), out int value))
+                {
+                    Changed?.Invoke(this, new BrightnessChangedEventArgs(value));
+                }
+            }
+            catch
+            {
+            }
         }
     }
 

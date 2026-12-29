@@ -33,20 +33,26 @@
                 input:InputHelper.TappedCommand="{x:Static utils:CommonCommands.CloseFlyoutCommand}"
                 input:InputHelper.TappedCommandParameter="{x:Reference Name=TopBarHost}" />
         <controls:DirectableStackPanel
-            Spacing="8" Margin="{x:Static localui:UIManager.FlyoutShadowMargin}"
+            Spacing="8" Margin="{Binding FlyoutShadowMargin}"
+            Orientation="{Binding ContentStackOrientation}"
             Direction="{Binding Source={x:Static local:FlyoutHandler.Instance}, Path=UIManager.OnScreenFlyoutContentStackingDirection}">
             <ui:ThemeShadowChrome Depth="{x:Static localui:UIManager.FlyoutShadowDepth}"
                 CornerRadius="{DynamicResource FlyoutCornerRadius}"
-                Width="{DynamicResource FlyoutWidth}"
+                Width="{Binding PrimaryContentWidth}"
+                VerticalAlignment="Top"
                 Visibility="{Binding PrimaryContentVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ui:ThemeShadowChrome.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding FlyoutScale}" ScaleY="{Binding FlyoutScale}" />
+                </ui:ThemeShadowChrome.LayoutTransform>
                 <Grid>
                     <Border Background="{DynamicResource FlyoutBackground}"
                             CornerRadius="{DynamicResource FlyoutCornerRadius}"/>
                     <StackPanel>
                         <ContentControl x:Name="TopBarHost" x:FieldModifier="private" />
-                        <controls:CrossFadeContentControl Content="{Binding PrimaryContent}" />
+                        <controls:CrossFadeContentControl x:Name="PrimaryContentHost" Content="{Binding PrimaryContent}" />
                     </StackPanel>
                     <Border
+                        Visibility="{Binding Source={x:Static local:FlyoutHandler.Instance}, Path=UIManager.FlyoutBorderEnabled, Converter={StaticResource BooleanToVisibilityConverter}}"
                         BorderThickness="{DynamicResource FlyoutBorderThemeThickness}"
                         BorderBrush="{DynamicResource FlyoutBorderThemeBrush}"
                         CornerRadius="{DynamicResource FlyoutCornerRadius}" />
@@ -61,12 +67,17 @@
             <ui:ThemeShadowChrome Depth="{x:Static localui:UIManager.FlyoutShadowDepth}"
                 CornerRadius="{DynamicResource FlyoutCornerRadius}"
                 Width="{DynamicResource FlyoutWidth}"
+                VerticalAlignment="Top"
                 Visibility="{Binding SecondaryContentVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ui:ThemeShadowChrome.LayoutTransform>
+                    <ScaleTransform ScaleX="{Binding FlyoutScale}" ScaleY="{Binding FlyoutScale}" />
+                </ui:ThemeShadowChrome.LayoutTransform>
                 <Grid>
                     <Border Background="{DynamicResource FlyoutBackground}"
                             CornerRadius="{DynamicResource FlyoutCornerRadius}"/>
-                    <controls:CrossFadeContentControl Content="{Binding SecondaryContent}" />
+                    <controls:CrossFadeContentControl x:Name="SecondaryContentHost" Content="{Binding SecondaryContent}" />
                     <Border
+                        Visibility="{Binding Source={x:Static local:FlyoutHandler.Instance}, Path=UIManager.FlyoutBorderEnabled, Converter={StaticResource BooleanToVisibilityConverter}}"
                         BorderThickness="{DynamicResource FlyoutBorderThemeThickness}"
                         BorderBrush="{DynamicResource FlyoutBorderThemeBrush}"
                         CornerRadius="{DynamicResource FlyoutCornerRadius}" />

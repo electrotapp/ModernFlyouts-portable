@@ -15,40 +15,46 @@ namespace ModernFlyouts
 
         public static void CreateJumpList()
         {
-            AppPath = Path.Combine(Directory.GetCurrentDirectory(), $"{Program.AppHostName}.exe");
-
-            JumpList jumpList = new();
-            JumpTask settingsTask = new()
+            try
             {
-                Title = Properties.Strings.SettingsItem,
-                Description = Properties.Strings.SettingsItemDescription,
-                ApplicationPath = AppPath,
-                Arguments = arg_settings,
-                IconResourceIndex = -1
-            };
-            jumpList.JumpItems.Add(settingsTask);
+                AppPath = Path.Combine(Directory.GetCurrentDirectory(), $"{Program.AppHostName}.exe");
 
-            JumpTask restoreTask = new()
+                JumpList jumpList = new();
+                JumpTask settingsTask = new()
+                {
+                    Title = Properties.Strings.SettingsItem,
+                    Description = Properties.Strings.SettingsItemDescription,
+                    ApplicationPath = AppPath,
+                    Arguments = arg_settings,
+                    IconResourceIndex = -1
+                };
+                jumpList.JumpItems.Add(settingsTask);
+
+                JumpTask restoreTask = new()
+                {
+                    Title = Properties.Strings.RestoreDefaultItem,
+                    Description = Properties.Strings.RestoreDefaultItemDescription,
+                    ApplicationPath = AppPath,
+                    Arguments = arg_restore,
+                    IconResourceIndex = -1,
+                };
+                jumpList.JumpItems.Add(restoreTask);
+
+                JumpTask exitTask = new()
+                {
+                    Title = Properties.Strings.ExitItem,
+                    Description = Properties.Strings.ExitItemDescription,
+                    ApplicationPath = AppPath,
+                    Arguments = arg_exit,
+                    IconResourceIndex = -1
+                };
+                jumpList.JumpItems.Add(exitTask);
+
+                jumpList.Apply();
+            }
+            catch
             {
-                Title = Properties.Strings.RestoreDefaultItem,
-                Description = Properties.Strings.RestoreDefaultItemDescription,
-                ApplicationPath = AppPath,
-                Arguments = arg_restore,
-                IconResourceIndex = -1,
-            };
-            jumpList.JumpItems.Add(restoreTask);
-
-            JumpTask exitTask = new()
-            {
-                Title = Properties.Strings.ExitItem,
-                Description = Properties.Strings.ExitItemDescription,
-                ApplicationPath = AppPath,
-                Arguments = arg_exit,
-                IconResourceIndex = -1
-            };
-            jumpList.JumpItems.Add(exitTask);
-
-            jumpList.Apply();
+            }
         }
     }
 }

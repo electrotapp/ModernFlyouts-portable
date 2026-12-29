@@ -9,9 +9,11 @@ namespace ModernFlyouts.Core.UI
     public partial class FlyoutWindow
     {
         private DispatcherTimer timer;
+        private bool skipCloseAnimation;
 
         private void OpenFlyout()
         {
+            closingStoryboard?.Stop(this);
             Show();
             timer?.Stop();
 
@@ -42,14 +44,54 @@ namespace ModernFlyouts.Core.UI
             RoutedEventArgs args = new(ClosingEvent);
             RaiseEvent(args);
 
+            if (skipCloseAnimation)
+            {
+                return;
+            }
+
             if (FlyoutAnimationEnabled)
             {
+                openingStoryboard?.Stop(this);
                 PlayCloseAnimation();
             }
             else
             {
                 Opacity = 0.0;
                 Visibility = Visibility.Hidden;
+            }
+        }
+
+        public void HideImmediately()
+        {
+            timer?.Stop();
+
+            skipCloseAnimation = true;
+
+            StopFlyoutAnimations();
+            Opacity = 0.0;
+
+            if (IsOpen)
+            {
+                IsOpen = false;
+            }
+
+            skipCloseAnimation = false;
+        }
+
+        private void StopFlyoutAnimations()
+        {
+            openingStoryboard?.Stop(this);
+            closingStoryboard?.Stop(this);
+
+            BeginAnimation(OpacityProperty, null);
+            BeginAnimation(VisibilityProperty, null);
+
+            if (RenderTransform is TranslateTransform translateTransform)
+            {
+                translateTransform.BeginAnimation(TranslateTransform.XProperty, null);
+                translateTransform.BeginAnimation(TranslateTransform.YProperty, null);
+                translateTransform.X = 0;
+                translateTransform.Y = 0;
             }
         }
 

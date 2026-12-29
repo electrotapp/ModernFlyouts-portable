@@ -19,10 +19,9 @@
                                  OffContent="{x:Static resx:Strings.Settings_Off}" />
             </GroupBox>
 
-            <TabControl IsEnabled="{Binding AudioFlyoutHelper.IsEnabled, Mode=OneWay}"
-                        Margin="-10,0" Style="{DynamicResource TabControlPivotStyle}">
-                <TabItem Header="{x:Static resx:Strings.GeneralSettings}">
-                    <ui:SimpleStackPanel Margin="10" Spacing="10">
+            <StackPanel IsEnabled="{Binding AudioFlyoutHelper.IsEnabled, Mode=OneWay}">
+                <GroupBox Header="{x:Static resx:Strings.GeneralSettings}">
+                    <ui:SimpleStackPanel Spacing="10">
                         <ui:ToggleSwitch Header="{x:Static resx:Strings.AudioFlyoutHelper_ShowGSMTCInVolumeFlyout}"
                                          IsOn="{Binding AudioFlyoutHelper.ShowGSMTCInVolumeFlyout}"
                                          OnContent="{x:Static resx:Strings.Settings_On}"
@@ -32,9 +31,10 @@
                                          OnContent="{x:Static resx:Strings.Settings_On}"
                                          OffContent="{x:Static resx:Strings.Settings_Off}" />
                     </ui:SimpleStackPanel>
-                </TabItem>
-                <TabItem Header="{x:Static resx:Strings.Settings_Modules_Audio_Media}">
-                    <ui:SimpleStackPanel Margin="10" Spacing="10">
+                </GroupBox>
+
+                <GroupBox Header="{x:Static resx:Strings.Settings_Modules_Audio_Media}">
+                    <ui:SimpleStackPanel Spacing="10">
                         <ui:ToggleSwitch Header="{x:Static resx:Strings.AudioFlyoutHelper_ThumbnailAlignment}"
                                          OnContent="{x:Static resx:Strings.Settings_Right}" OffContent="{x:Static resx:Strings.Settings_Left}"
                                          IsOn="{Binding UIManager.AlignGSMTCThumbnailToRight}" />
@@ -52,11 +52,48 @@
                                       Visibility="{Binding ElementName=orientationCmbBox, Path=SelectedIndex,
                                         Converter={StaticResource IndexToVisibilityConverter}, ConverterParameter=1}" />
                     </ui:SimpleStackPanel>
-                </TabItem>
-                <TabItem Header="{x:Static resx:Strings.Settings_Modules_Audio_Volume}" Visibility="Collapsed">
+                </GroupBox>
 
-                </TabItem>
-            </TabControl>
+                <GroupBox Header="{x:Static resx:Strings.Settings_Modules_Audio_Volume}">
+                    <ui:SimpleStackPanel Spacing="10">
+                        <ui:ToggleSwitch Header="{x:Static resx:Strings.AudioFlyoutHelper_VerticalMode}"
+                                         IsOn="{Binding AudioFlyoutHelper.VerticalMode}"
+                                         OnContent="{x:Static resx:Strings.Settings_On}"
+                                         OffContent="{x:Static resx:Strings.Settings_Off}" />
+                        <ui:SimpleStackPanel Spacing="10" HorizontalAlignment="Left" Orientation="Horizontal">
+                            <Slider x:Name="VolumeScaleSlider"
+                                    ui:ControlHelper.Header="{x:Static resx:Strings.AudioFlyoutHelper_FlyoutScale}"
+                                    Minimum="50" Maximum="150" SmallChange="1" LargeChange="10"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    HorizontalAlignment="Left" AutoToolTipPlacement="TopLeft" Width="240"
+                                    IsMoveToPointEnabled="True"
+                                    Value="{Binding AudioFlyoutHelper.FlyoutScalePercent}"
+                                    PreviewMouseRightButtonDown="VolumeScaleSlider_PreviewMouseRightButtonDown"
+                                    ValueChanged="VolumeScaleSlider_ValueChanged" />
+                            <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                                       VerticalAlignment="Center" Margin="0,22,0,0">
+                                <Run Text="{Binding Path=AudioFlyoutHelper.FlyoutScalePercent, StringFormat={}{0:#0}%}" />
+                            </TextBlock>
+                        </ui:SimpleStackPanel>
+                        <ui:SimpleStackPanel Spacing="10" HorizontalAlignment="Left" Orientation="Horizontal"
+                                             Visibility="{Binding AudioFlyoutHelper.VerticalMode, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Slider x:Name="VerticalHeightScaleSlider"
+                                    ui:ControlHelper.Header="{x:Static resx:Strings.AudioFlyoutHelper_VerticalHeightScale}"
+                                    Minimum="75" Maximum="175" SmallChange="1" LargeChange="10"
+                                    TickFrequency="1" IsSnapToTickEnabled="True"
+                                    HorizontalAlignment="Left" AutoToolTipPlacement="TopLeft" Width="240"
+                                    IsMoveToPointEnabled="True"
+                                    Value="{Binding AudioFlyoutHelper.VerticalHeightScalePercent}"
+                                    PreviewMouseRightButtonDown="VerticalHeightScaleSlider_PreviewMouseRightButtonDown"
+                                    ValueChanged="VerticalHeightScaleSlider_ValueChanged" />
+                            <TextBlock Style="{DynamicResource BaseTextBlockStyle}"
+                                       VerticalAlignment="Center" Margin="0,22,0,0">
+                                <Run Text="{Binding Path=AudioFlyoutHelper.VerticalHeightScalePercent, StringFormat={}{0:#0}%}" />
+                            </TextBlock>
+                        </ui:SimpleStackPanel>
+                    </ui:SimpleStackPanel>
+                </GroupBox>
+            </StackPanel>
         </StackPanel>
     </controls:ScrollViewerEx>
 </Page>
